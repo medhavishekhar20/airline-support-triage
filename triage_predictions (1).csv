@@ -1,0 +1,4 @@
+Message,Sentiment,Issue,Urgency
+My flight was delayed by 3 hours and nobody gave us any update!,negative,Late Flight,Medium
+"The agent rebooked me quickly and politely, thank you.",positive,No complaint,Low
+They lost my bag and I am stranded without my clothes.,negative,Lost Luggage,High
