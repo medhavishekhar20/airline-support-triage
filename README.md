@@ -13,10 +13,10 @@ An NLP and GenAI-assisted customer support triage pipeline built on airline cust
 - **AI Summaries & Quality Check:** Summarizes the top 5 negative issues with Relevance, Grounding, and Clarity scores.
 
 ## Repository Files
-- `Airline_Support_Triage.ipynb` — Complete runnable notebook with saved outputs, metrics, inline chart, and populated checklist table
-- `triage_predictions.csv` — Sample triage predictions (`Message`, `Sentiment`, `Issue`, `Urgency`)
-- `summary_checklist.csv` — Top 5 negative issues with AI summaries and quality evaluation scores
-- `top_negative_issues.png` — Horizontal bar chart of the most common negative complaint reasons
+- `Airline_Support_Triage (1).ipynb` — Complete runnable notebook with saved outputs, metrics, inline chart, and populated checklist table
+- `triage_predictions (1).csv` — Sample triage predictions (`Message`, `Sentiment`, `Issue`, `Urgency`)
+- `summary_checklist (1).csv` — Top 5 negative issues with AI summaries and quality evaluation scores
+- `top_negative_issues (1).png` — Horizontal bar chart of the most common negative complaint reasons
 
 ## Visualization
-![Top Negative Issues](top_negative_issues.png)
+![Top Negative Issues](top_negative_issues%20(1).png)
