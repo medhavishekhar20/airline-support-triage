@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-21 11:04",
+  "rows_analyzed": 14640,
+  "high_urgency_pct": 30.93,
+  "human_review_pct": 34.62,
+  "models": {
+    "dummy_acc": 0.6267,
+    "logreg_acc": 0.7835,
+    "logreg_macro_f1": 0.7406,
+    "logreg_weighted_f1": 0.7893,
+    "linearsvc_acc": 0.7886,
+    "linearsvc_macro_f1": 0.7333,
+    "multinomial_nb_acc": 0.7695,
+    "multinomial_nb_macro_f1": 0.6635,
+    "reason_acc": 0.5822,
+    "reason_macro_f1": 0.5118
+  }
+}

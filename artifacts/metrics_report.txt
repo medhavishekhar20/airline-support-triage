@@ -1,0 +1,27 @@
+              precision    recall  f1-score   support
+
+    negative       0.89      0.82      0.86      1835
+     neutral       0.57      0.72      0.64       620
+    positive       0.74      0.72      0.73       473
+
+    accuracy                           0.78      2928
+   macro avg       0.73      0.75      0.74      2928
+weighted avg       0.80      0.78      0.79      2928
+
+--- NEGATIVE REASON ---
+                             precision    recall  f1-score   support
+
+                 Bad Flight       0.39      0.47      0.43       116
+                 Can't Tell       0.41      0.54      0.47       238
+           Cancelled Flight       0.75      0.79      0.77       169
+     Customer Service Issue       0.81      0.52      0.63       582
+            Damaged Luggage       0.40      0.27      0.32        15
+Flight Attendant Complaints       0.33      0.47      0.39        96
+    Flight Booking Problems       0.37      0.51      0.43       106
+                Late Flight       0.73      0.66      0.70       333
+               Lost Luggage       0.69      0.76      0.72       145
+                  longlines       0.19      0.42      0.27        36
+
+                   accuracy                           0.58      1836
+                  macro avg       0.51      0.54      0.51      1836
+               weighted avg       0.64      0.58      0.60      1836
