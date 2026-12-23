@@ -1,8 +1,8 @@
+streamlit
+plotly
+scikit-learn
 pandas
 numpy
-scikit-learn
-matplotlib
-seaborn
 joblib
-streamlit
+matplotlib
 pypdf
