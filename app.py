@@ -128,6 +128,12 @@ st.markdown(
         .bench-chip.accent { background: #eef2ff; border-color: #c7d2fe; color: #312e81; font-weight: 600; }
         .bench-chip strong { color: #0f172a; }
 
+        .mini-note {
+            color: #64748b;
+            font-size: 0.83rem;
+            margin: -0.2rem 0 0.75rem;
+        }
+
         .driver-pill {
             display: inline-block;
             background: #f1f5f9;
@@ -143,9 +149,9 @@ st.markdown(
         @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     </style>
     <div class="hero">
-        <div class="hero-badge">NLP + GenAI Portfolio Project · SLA &amp; Guardrail Triage</div>
+        <div class="hero-badge">NLP + GenAI Portfolio Project · Priority Sorting &amp; Reply Deadlines</div>
         <h1>Customer Support &amp; Feedback Triage</h1>
-        <p>Upload CSV, TXT, or PDF feedback—or run a 1-click sample—for sentiment, issue routing, confidence guardrails, SLA targets, and grounded summaries.</p>
+        <p>Sorts customer feedback by mood, problem, and reply deadline (SLA) — and flags unsure cases for a human.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -206,7 +212,6 @@ def compute_confidences(pipe, texts: pd.Series) -> np.ndarray:
 
 
 def extract_top_drivers(pipe, text: str, top_k: int = 5) -> list[tuple[str, float]]:
-    """Best-effort token contribution readout for linear/logistic TF-IDF pipelines."""
     try:
         vec = None
         clf = pipe
@@ -452,7 +457,7 @@ st.markdown(
         <div class="bench-chip">Baseline: <strong>{base_acc:.2f}%</strong></div>
         <div class="bench-chip">Linear SVC: <strong>{svc_acc:.2f}%</strong> (F1 0.73)</div>
         <div class="bench-chip">LogReg: <strong>78.35%</strong> (F1 0.74)</div>
-        <div class="bench-chip">SLA: <strong>High &lt;15m · Med &lt;4h · Low &lt;24h</strong></div>
+        <div class="bench-chip">Reply target (SLA): <strong>High &lt;15m · Med &lt;4h · Low &lt;24h</strong></div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -511,7 +516,7 @@ else:
     source_df = None
 
 if source_df is None or source_df.empty:
-    st.info("Upload a **CSV**, **TXT**, or **PDF**, click **Load Sample Airline CSV**, or pick a preset message above.")
+    st.info("Upload a file, click **Load Sample Airline CSV**, or pick a test message above.")
     tab_bench, tab_saved_ai = st.tabs(["📊 Benchmark Dashboard (8 Charts)", "🤖 Saved AI Checklist"])
     with tab_bench:
         render_static_dashboard()
@@ -523,7 +528,8 @@ if source_df is None or source_df.empty:
             st.info("Load a sample or upload a file above to generate the AI summary checklist.")
     st.stop()
 
-with st.expander("Ops & SLA Guardrail Settings", expanded=False):
+with st.expander("Team Queue & Reply-Time Rules (Ops & SLA)", expanded=False):
+    st.markdown('<div class="mini-note">Ops = team handling. SLA = reply deadline. Adjust rules to see live impact.</div>', unsafe_allow_html=True)
     g1, g2 = st.columns(2)
     conf_cutoff = g1.slider("Human-Review Confidence Cutoff", min_value=0.40, max_value=0.90, value=0.60, step=0.05)
     mins_per_ticket = g2.slider("Est. Manual Triage Time (min/ticket)", min_value=1.0, max_value=10.0, value=3.0, step=0.5)
@@ -542,8 +548,8 @@ if is_single_message:
         st.progress(min(max(float(row["Confidence"]) / 100.0, 0.0), 1.0))
         if drivers:
             pills = "".join(f'<span class="driver-pill">{tok} ({wt:+.2f})</span>' for tok, wt in drivers)
-            st.markdown(f"**Top TF-IDF Drivers:** {pills}", unsafe_allow_html=True)
-        st.markdown("**Suggested Draft Reply**")
+            st.markdown(f"**Words that pushed this result:** {pills}", unsafe_allow_html=True)
+        st.markdown("**Suggested Draft Reply** *(ready-to-edit reply for staff)*")
         st.code(str(row["Action"]), language=None)
 
 f1, f2, f3, q_col = st.columns([1.15, 1.15, 1.15, 1.35], gap="small")
@@ -570,10 +576,10 @@ avg_conf = f"{filtered['Confidence'].mean():.1f}%" if len(filtered) else "0.0%"
 st.markdown(
     f"""
     <div class="kpi-row">
-        <div class="kpi-card"><div class="kpi-label">Messages Triaged</div><div class="kpi-val">{len(filtered):,}</div><div class="kpi-sub">Active filtered view</div></div>
-        <div class="kpi-card warn"><div class="kpi-label">High Urgency</div><div class="kpi-val">{high_pct}</div><div class="kpi-sub">Immediate SLA queue</div></div>
-        <div class="kpi-card amber"><div class="kpi-label">Human Review</div><div class="kpi-val">{rev_pct}</div><div class="kpi-sub">Cutoff &lt; {conf_cutoff:.0%} / guardrail</div></div>
-        <div class="kpi-card ok"><div class="kpi-label">Avg Confidence</div><div class="kpi-val">{avg_conf}</div><div class="kpi-sub">Sentiment classifier</div></div>
+        <div class="kpi-card"><div class="kpi-label">Messages Triaged</div><div class="kpi-val">{len(filtered):,}</div><div class="kpi-sub">Sorted messages shown</div></div>
+        <div class="kpi-card warn"><div class="kpi-label">High Urgency</div><div class="kpi-val">{high_pct}</div><div class="kpi-sub">Reply first (fastest SLA)</div></div>
+        <div class="kpi-card amber"><div class="kpi-label">Human Review</div><div class="kpi-val">{rev_pct}</div><div class="kpi-sub">Unsure &lt; {conf_cutoff:.0%} checked by staff</div></div>
+        <div class="kpi-card ok"><div class="kpi-label">Avg Confidence</div><div class="kpi-val">{avg_conf}</div><div class="kpi-sub">How sure the model is</div></div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -586,7 +592,7 @@ if filtered.empty:
 tab_live, tab_ops, tab_bench, tab_tickets, tab_ai = st.tabs(
     [
         "📈 Live Upload Charts",
-        "⚡ Ops & SLA Impact",
+        "⚡ Team & Reply Time (Ops & SLA)",
         "📊 Benchmark Dashboard (8 Charts)",
         "🎫 Scored Tickets",
         "🤖 AI Summaries & QA",
@@ -597,6 +603,7 @@ with tab_live:
     render_live_charts(filtered)
 
 with tab_ops:
+    st.markdown('<div class="mini-note">Shows auto-sorted tickets, staff hours saved, and urgent cases to check first.</div>', unsafe_allow_html=True)
     auto_count = int((filtered["Queue"] == "Auto-Route").sum())
     auto_rate = (auto_count / len(filtered)) * 100.0
     hours_saved = (auto_count * mins_per_ticket) / 60.0
@@ -616,9 +623,9 @@ with tab_bench:
     render_static_dashboard()
     with st.expander("Known Dataset & Model Limitations (Viva Notes)"):
         st.markdown(
-            "- **Class imbalance:** Negative feedback dominates the airline benchmark (~62.7% baseline), so macro/weighted F1 matters alongside accuracy.\n"
-            "- **Domain shift:** Accuracy/F1 benchmarks reflect the trained airline dataset; uploaded non-airline CSVs run live inference/routing without re-reporting held-out scores.\n"
-            "- **Guardrails:** Sarcasm and low-confidence edge cases route to `Human Review` rather than auto-replying."
+            "- **Class imbalance:** Most tweets in the benchmark are negative (~62.7% baseline), so we also track Macro F1.\n"
+            "- **Domain shift:** Accuracy scores come from airline tweets; other CSVs still run live sorting, but accuracy isn't guaranteed.\n"
+            "- **Guardrails:** Sarcasm and low-confidence rows go to `Human Review` before replying."
         )
 
 with tab_tickets:
@@ -639,5 +646,6 @@ with tab_tickets:
     )
 
 with tab_ai:
+    st.markdown('<div class="mini-note">Short problem summary per issue. REVIEW means check manually (fallback mode).</div>', unsafe_allow_html=True)
     checklist = generate_issue_summaries(filtered, top_n=5, artifacts_dir=Path(ARTIFACTS_DIR))
     st.dataframe(checklist, width="stretch", hide_index=True)

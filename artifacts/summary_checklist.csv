@@ -1,6 +1,2 @@
 Issue,Negative_Count,Mode,Resolution_Summary,Relevance,Factual_Grounding,Clarity,Grounding_Overlap,Checklist_Score
-Customer Service Issue,1842,deterministic_fallback,"Recurring Customer Service Issue complaints (1842 cases): prioritize affected flights, confirm rebooking or baggage tracking, and verify SLA escalation.",PASS,PASS,PASS,0.19,3/3
-Late Flight,1424,deterministic_fallback,"Recurring Late Flight complaints (1424 cases): prioritize affected flights, confirm rebooking or baggage tracking, and verify SLA escalation.",PASS,REVIEW,PASS,0.13,2/3
-Can't Tell,1115,deterministic_fallback,"Recurring Can't Tell complaints (1115 cases): prioritize affected flights, confirm rebooking or baggage tracking, and verify SLA escalation.",PASS,REVIEW,PASS,0.07,2/3
-Cancelled Flight,851,deterministic_fallback,"Recurring Cancelled Flight complaints (851 cases): prioritize affected flights, confirm rebooking or baggage tracking, and verify SLA escalation.",PASS,PASS,PASS,0.2,3/3
-Lost Luggage,758,deterministic_fallback,"Recurring Lost Luggage complaints (758 cases): prioritize affected flights, confirm rebooking or baggage tracking, and verify SLA escalation.",PASS,PASS,PASS,0.2,3/3
+Cancelled Flight,1,deterministic_fallback,"Recurring Cancelled Flight complaints (1 cases): prioritize affected flights, confirm rebooking or baggage tracking, and verify SLA escalation.",PASS,REVIEW,PASS,0.13,2/3
