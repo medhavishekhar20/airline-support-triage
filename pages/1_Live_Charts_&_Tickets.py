@@ -1,55 +1,24 @@
-import matplotlib.pyplot as plt
 import streamlit as st
+from ui_shared import apply_editorial_theme
 
-st.set_page_config(page_title="Live Charts & Tickets", page_icon="📈", layout="wide")
-st.title("Live Charts & Scored Tickets")
+st.set_page_config(page_title="Queue", page_icon="📋", layout="wide")
+apply_editorial_theme()
 
-scored = st.session_state.get("scored_df")
-if scored is None or scored.empty:
-    st.info("Load the sample CSV or upload a file on the **Home** page first.")
+st.markdown('<div class="desk-header"><div><div class="desk-kicker">Filtered Tickets</div><h1 class="desk-title">Queue</h1></div></div>', unsafe_allow_html=True)
+df = st.session_state.get("triage_df")
+if df is None or df.empty:
+    st.info("Load data on **Triage Desk** first.")
     st.stop()
 
 f1, f2, f3, f4 = st.columns(4)
-sents = f1.multiselect("Sentiment", sorted(scored["Sentiment"].unique()), default=sorted(scored["Sentiment"].unique()))
-urgs = f2.multiselect("Urgency", sorted(scored["Urgency"].unique()), default=sorted(scored["Urgency"].unique()))
-queues = f3.multiselect("Queue", sorted(scored["Queue"].unique()), default=sorted(scored["Queue"].unique()))
-query = f4.text_input("Search", placeholder="Keyword or issue").strip().lower()
+s = f1.multiselect("Mood", sorted(df["Sentiment"].unique()), default=sorted(df["Sentiment"].unique()))
+u = f2.multiselect("Urgency", sorted(df["Urgency"].unique()), default=sorted(df["Urgency"].unique()))
+q = f3.multiselect("Queue", sorted(df["Queue"].unique()), default=sorted(df["Queue"].unique()))
+kw = f4.text_input("Search").strip().lower()
 
-filtered = scored[
-    scored["Sentiment"].isin(sents)
-    & scored["Urgency"].isin(urgs)
-    & scored["Queue"].isin(queues)
-].copy()
-if query:
-    filtered = filtered[
-        filtered["Message"].str.lower().str.contains(query, na=False)
-        | filtered["Issue"].str.lower().str.contains(query, na=False)
-    ]
+view = df[df["Sentiment"].isin(s) & df["Urgency"].isin(u) & df["Queue"].isin(q)]
+if kw:
+    view = view[view["Message"].str.lower().str.contains(kw, na=False) | view["Issue"].str.lower().str.contains(kw, na=False)]
 
-if filtered.empty:
-    st.warning("No rows match these filters.")
-    st.stop()
-
-c1, c2 = st.columns(2)
-with c1:
-    with st.container(border=True):
-        st.markdown("**Sentiment Mix**")
-        fig, ax = plt.subplots(figsize=(5.5, 3))
-        vc = filtered["Sentiment"].value_counts()
-        ax.bar(vc.index, vc.values, color=["#e11d48", "#64748b", "#10b981"][: len(vc)])
-        fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
-        plt.close(fig)
-
-with c2:
-    with st.container(border=True):
-        st.markdown("**Urgency Breakdown**")
-        fig, ax = plt.subplots(figsize=(5.5, 3))
-        uv = filtered["Urgency"].value_counts().reindex(["High", "Medium", "Low"]).fillna(0)
-        ax.bar(uv.index, uv.values, color=["#dc2626", "#f59e0b", "#3b82f6"])
-        fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
-        plt.close(fig)
-
-st.dataframe(filtered, use_container_width=True, hide_index=True)
-st.download_button("Download CSV", filtered.to_csv(index=False).encode("utf-8"), "triage_results.csv", "text/csv")
+st.dataframe(view, use_container_width=True, hide_index=True)
+st.download_button("Export CSV", view.to_csv(index=False).encode("utf-8"), "queue.csv", "text/csv")

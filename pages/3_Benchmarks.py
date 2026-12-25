@@ -1,29 +1,34 @@
 from pathlib import Path
+import pandas as pd
 import streamlit as st
-from triage_app import BASE_DIR
+from genai_summary import generate_issue_summaries
+from triage_app import ARTIFACTS_DIR, BASE_DIR
+from ui_shared import CHARTS, apply_editorial_theme
 
-st.set_page_config(page_title="Benchmarks", page_icon="📊", layout="wide")
-st.title("Benchmark Dashboard (8 Charts)")
+st.set_page_config(page_title="Model Audit", page_icon="🧪", layout="wide")
+apply_editorial_theme()
 
-CHARTS = [
-    ("1_sentiment_distribution.png", "Sentiment Distribution"),
-    ("2_top_negative_issues.png", "Top Negative Issues"),
-    ("3_urgency_breakdown.png", "Urgency Breakdown"),
-    ("4_complaints_by_airline.png", "Complaints by Airline"),
-    ("5_airline_issue_heatmap.png", "Airline × Issue Heatmap"),
-    ("6_sentiment_confusion_matrix.png", "Confusion Matrix"),
-    ("7_top_tfidf_drivers.png", "Top TF-IDF Drivers"),
-    ("8_queue_urgency_stacked.png", "Queue × Urgency"),
-]
+st.markdown('<div class="desk-header"><div><div class="desk-kicker">Benchmarks &amp; Summaries</div><h1 class="desk-title">Model Audit</h1></div></div>', unsafe_allow_html=True)
 
-root = Path(BASE_DIR)
-cols = st.columns(2)
-idx = 0
-for fname, title in CHARTS:
-    p = root / fname
-    if p.exists():
-        with cols[idx % 2]:
-            with st.container(border=True):
-                st.markdown(f"**{title}**")
+t1, t2 = st.tabs(["Charts (8)", "AI Summaries"])
+with t1:
+    root = Path(BASE_DIR)
+    cols = st.columns(2)
+    i = 0
+    for fname, title in CHARTS:
+        p = root / fname
+        if p.exists():
+            with cols[i % 2]:
+                st.caption(title)
                 st.image(str(p), use_container_width=True)
-        idx += 1
+            i += 1
+with t2:
+    df = st.session_state.get("triage_df")
+    if df is not None and not df.empty:
+        st.dataframe(generate_issue_summaries(df, top_n=5, artifacts_dir=Path(ARTIFACTS_DIR)), use_container_width=True, hide_index=True)
+    else:
+        p = Path(ARTIFACTS_DIR) / "summary_checklist.csv"
+        if p.exists():
+            st.dataframe(pd.read_csv(p), use_container_width=True, hide_index=True)
+        else:
+            st.info("Load data on **Triage Desk** first.")
