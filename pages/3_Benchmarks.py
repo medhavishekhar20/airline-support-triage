@@ -3,14 +3,17 @@ import pandas as pd
 import streamlit as st
 from genai_summary import generate_issue_summaries
 from triage_app import ARTIFACTS_DIR, BASE_DIR
-from ui_shared import CHARTS, apply_editorial_theme
+from ui_shared import CHARTS, apply_aurora_theme
 
 st.set_page_config(page_title="Model Audit", page_icon="🧪", layout="wide")
-apply_editorial_theme()
+apply_aurora_theme()
 
-st.markdown('<div class="desk-header"><div><div class="desk-kicker">Benchmarks &amp; Summaries</div><h1 class="desk-title">Model Audit</h1></div></div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="aurora-hero"><div class="aurora-kicker">Benchmarks &amp; Grounded Summaries</div><h1 class="aurora-title">Model Audit</h1></div>',
+    unsafe_allow_html=True,
+)
 
-t1, t2 = st.tabs(["Charts (8)", "AI Summaries"])
+t1, t2 = st.tabs(["📊 Benchmark Charts (8)", "🤖 AI Summaries & QA"])
 with t1:
     root = Path(BASE_DIR)
     cols = st.columns(2)
@@ -19,7 +22,7 @@ with t1:
         p = root / fname
         if p.exists():
             with cols[i % 2]:
-                st.caption(title)
+                st.markdown(f"**{title}**")
                 st.image(str(p), use_container_width=True)
             i += 1
 with t2:
@@ -31,4 +34,4 @@ with t2:
         if p.exists():
             st.dataframe(pd.read_csv(p), use_container_width=True, hide_index=True)
         else:
-            st.info("Load data on **Triage Desk** first.")
+            st.info("Load data on the **Home** page first.")

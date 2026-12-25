@@ -19,9 +19,9 @@ from triage_app import (
 )
 
 PRESETS = {
-    "Urgent Lost Bag": "Flight cancelled overnight and my checked bags have been missing for 48 hours.",
-    "Tricky Sarcasm": "Oh great, another 4-hour tarmac delay with zero updates. Truly unforgettable service.",
-    "Happy Rider": "Smooth check-in, polite crew, and landed 15 minutes early today. Thank you!",
+    "🚨 Urgent Lost Bag": "Flight cancelled overnight and my checked bags have been missing for 48 hours.",
+    "😏 Tricky Sarcasm": "Oh great, another 4-hour tarmac delay with zero updates. Truly unforgettable service.",
+    "💚 Happy Rider": "Smooth check-in, polite crew, and landed 15 minutes early today. Thank you!",
 }
 
 CHARTS = [
@@ -36,27 +36,197 @@ CHARTS = [
 ]
 
 
-def apply_editorial_theme() -> None:
+def apply_aurora_theme() -> None:
     st.markdown(
         """
         <style>
-            .stApp { background: #fafaf9; color: #1c1917; }
-            .desk-header {
-                display: flex; justify-content: space-between; align-items: flex-end;
-                border-bottom: 2px solid #1c1917; padding-bottom: 0.9rem; margin-bottom: 1.4rem;
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700;800&display=swap');
+
+            html, body, [class*="css"] {
+                font-family: 'Inter', sans-serif;
             }
-            .desk-kicker {
-                font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-                color: #b45309; font-weight: 700;
+            .stApp {
+                background:
+                    radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.25), transparent 36%),
+                    radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.18), transparent 34%),
+                    radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14), transparent 38%),
+                    linear-gradient(160deg, #070b14 0%, #0f172a 55%, #111827 100%);
+                color: #f8fafc;
             }
-            .desk-title { font-size: 2rem; font-weight: 800; margin: 0.15rem 0 0; letter-spacing: -0.03em; }
-            .verdict-box {
-                background: #ffffff; border: 1px solid #d6d3d1; border-left: 5px solid #b45309;
-                border-radius: 10px; padding: 1.25rem 1.4rem; margin-top: 1rem;
+            [data-testid="stSidebar"] {
+                background: rgba(15, 23, 42, 0.9) !important;
+                border-right: 1px solid rgba(255, 255, 255, 0.08);
             }
-            .chip {
-                display: inline-block; background: #f5f5f4; border: 1px solid #d6d3d1;
-                border-radius: 6px; padding: 0.18rem 0.5rem; font-size: 0.78rem; margin: 0.15rem 0.25rem 0 0;
+            .block-container {
+                padding-top: 1.5rem;
+                padding-bottom: 3rem;
+                max-width: 1220px;
+            }
+
+            /* Hero Banner */
+            .aurora-hero {
+                background: linear-gradient(125deg, rgba(30, 41, 59, 0.72), rgba(49, 46, 129, 0.45));
+                backdrop-filter: blur(14px);
+                border: 1px solid rgba(165, 180, 252, 0.22);
+                border-radius: 22px;
+                padding: 1.75rem 2.1rem;
+                margin-bottom: 1.35rem;
+                box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
+            }
+            .aurora-kicker {
+                display: inline-block;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.72rem;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: #a5b4fc;
+                background: rgba(99, 102, 241, 0.2);
+                border: 1px solid rgba(165, 180, 252, 0.35);
+                padding: 0.28rem 0.75rem;
+                border-radius: 999px;
+                margin-bottom: 0.7rem;
+            }
+            .aurora-title {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+                font-weight: 800;
+                letter-spacing: -0.03em;
+                margin: 0;
+                background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 48%, #f9a8d4 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .aurora-sub {
+                color: #cbd5e1;
+                font-size: 0.96rem;
+                margin: 0.45rem 0 0;
+            }
+
+            /* Glass KPI Cards */
+            .kpi-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 0.95rem;
+                margin-bottom: 1.35rem;
+            }
+            .kpi-glass {
+                background: rgba(30, 41, 59, 0.58);
+                backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-top: 3px solid #818cf8;
+                border-radius: 16px;
+                padding: 1rem 1.2rem;
+                box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.55);
+            }
+            .kpi-glass.rose { border-top-color: #fb7185; }
+            .kpi-glass.amber { border-top-color: #fbbf24; }
+            .kpi-glass.mint { border-top-color: #34d399; }
+            .kpi-label {
+                font-size: 0.72rem;
+                text-transform: uppercase;
+                letter-spacing: 0.09em;
+                color: #94a3b8;
+                font-weight: 600;
+            }
+            .kpi-val {
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 1.85rem;
+                font-weight: 700;
+                color: #f8fafc;
+                margin-top: 0.2rem;
+            }
+            .kpi-sub { font-size: 0.78rem; color: #94a3b8; }
+
+            /* Verdict Banner */
+            .verdict-card {
+                background: rgba(15, 23, 42, 0.78);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-left: 5px solid #818cf8;
+                border-radius: 16px;
+                padding: 1.25rem 1.45rem;
+                margin-top: 1.1rem;
+                box-shadow: 0 14px 35px -18px rgba(0, 0, 0, 0.7);
+            }
+            .verdict-card.negative { border-left-color: #fb7185; }
+            .verdict-card.positive { border-left-color: #34d399; }
+            .verdict-card.neutral { border-left-color: #fbbf24; }
+
+            .driver-chip {
+                display: inline-block;
+                background: rgba(99, 102, 241, 0.18);
+                border: 1px solid rgba(165, 180, 252, 0.35);
+                color: #e0e7ff;
+                border-radius: 999px;
+                padding: 0.2rem 0.65rem;
+                font-size: 0.78rem;
+                font-weight: 600;
+                margin: 0.2rem 0.3rem 0.2rem 0;
+            }
+            .status-pill {
+                display: inline-block;
+                padding: 0.22rem 0.7rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+            .pill-neg { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
+            .pill-pos { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+            .pill-neu { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
+
+            /* Dark-mode contrast fixes for inputs, labels & uploader */
+            textarea,
+            input[type="text"],
+            div[data-baseweb="input"] > div,
+            div[data-baseweb="textarea"] > div {
+                background-color: #1e293b !important;
+                color: #f8fafc !important;
+                border-color: rgba(148, 163, 184, 0.35) !important;
+                border-radius: 11px !important;
+            }
+            textarea::placeholder,
+            input::placeholder {
+                color: #94a3b8 !important;
+            }
+            label,
+            .stMarkdown p,
+            .stCaption {
+                color: #e2e8f0 !important;
+            }
+            div[data-testid="stFileUploader"] section {
+                background: rgba(30, 41, 59, 0.85) !important;
+                border: 1.5px dashed rgba(165, 180, 252, 0.5) !important;
+                border-radius: 14px !important;
+                padding: 1rem !important;
+            }
+            div[data-testid="stFileUploader"] * {
+                color: #e2e8f0 !important;
+            }
+            div[data-testid="stMetricValue"] {
+                color: #f8fafc !important;
+            }
+            div[data-testid="stMetricDelta"] {
+                color: #a5b4fc !important;
+            }
+
+            /* Inputs & Buttons */
+            div.stButton > button {
+                border-radius: 11px;
+                font-weight: 600;
+                border: 1px solid rgba(165, 180, 252, 0.3);
+                background: rgba(30, 41, 59, 0.85);
+                color: #f8fafc;
+                transition: all 0.15s ease;
+            }
+            div.stButton > button:hover {
+                border-color: #818cf8;
+                background: rgba(79, 70, 229, 0.45);
+                transform: translateY(-1px);
+            }
+            h2, h3 {
+                font-family: 'Space Grotesk', sans-serif !important;
+                color: #f8fafc !important;
             }
         </style>
         """,
@@ -93,15 +263,23 @@ def parse_upload(name: str, raw: bytes) -> pd.DataFrame:
     if low.endswith(".csv"):
         df = pd.read_csv(io.BytesIO(raw))
         lookup = {c.lower(): c for c in df.columns}
-        t_col = next((lookup[k] for k in ["text", "message", "feedback", "review", "comment", "body"] if k in lookup), df.columns[0])
+        t_col = next(
+            (lookup[k] for k in ["text", "message", "feedback", "review", "comment", "body"] if k in lookup),
+            df.columns[0],
+        )
         s_col = next((lookup[k] for k in ["airline", "brand", "source", "channel"] if k in lookup), None)
         src = df[s_col].fillna("CSV").astype(str) if s_col else pd.Series(["CSV"] * len(df))
         out = pd.DataFrame({"Source": src, "Message": df[t_col].astype(str).str.strip()})
         return out[out["Message"] != ""].reset_index(drop=True)
     if low.endswith(".pdf"):
         from pypdf import PdfReader
+
         reader = PdfReader(io.BytesIO(raw))
-        lines = [re.sub(r"\s+", " ", ln).strip() for p in reader.pages for ln in (p.extract_text() or "").splitlines()]
+        lines = [
+            re.sub(r"\s+", " ", ln).strip()
+            for p in reader.pages
+            for ln in (p.extract_text() or "").splitlines()
+        ]
         lines = [ln for ln in lines if len(ln) >= 12]
         return pd.DataFrame({"Source": ["PDF"] * len(lines), "Message": lines})
     lines = [ln.strip() for ln in raw.decode("utf-8", errors="ignore").splitlines() if ln.strip()]
@@ -127,12 +305,16 @@ def score_batch(df: pd.DataFrame, sent_pipe, reason_pipe, cutoff: float = 0.60) 
     preds = sent_pipe.predict(cleaned)
     confs = _confidences(sent_pipe, cleaned)
     issues = [
-        reason_pipe.predict([t])[0] if (s == "negative" and reason_pipe is not None) else ("None" if s != "negative" else "Customer Service Issue")
+        reason_pipe.predict([t])[0]
+        if (s == "negative" and reason_pipe is not None)
+        else ("None" if s != "negative" else "Customer Service Issue")
         for s, t in zip(preds, cleaned)
     ]
     urg = [assign_urgency(s, r, m) for s, r, m in zip(preds, issues, df["Message"])]
     queue = [
-        "Human Review" if (c < cutoff or (s == "negative" and r == "Can't Tell") or (s != "negative" and u in {"High", "Medium"})) else "Auto-Route"
+        "Human Review"
+        if (c < cutoff or (s == "negative" and r == "Can't Tell") or (s != "negative" and u in {"High", "Medium"}))
+        else "Auto-Route"
         for c, s, r, u in zip(confs, preds, issues, urg)
     ]
     fps = df["Message"].apply(fingerprint_text)
