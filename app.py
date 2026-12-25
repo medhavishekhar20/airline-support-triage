@@ -36,12 +36,12 @@ st.markdown(
         .hero {
             background: linear-gradient(120deg, #090d1e 0%, #171c44 58%, #312e81 100%);
             color: #f8fafc;
-            padding: 1.75rem 2.1rem;
+            padding: 1.8rem 2.15rem;
             border-radius: 20px;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.25rem;
         }
-        .hero h1 { margin: 0; font-size: 1.95rem; color: #fff; }
-        .hero p { margin: 0.4rem 0 0; color: #cbd5e1; }
+        .hero h1 { margin: 0; font-size: 2rem; color: #fff; }
+        .hero p { margin: 0.45rem 0 0; color: #cbd5e1; }
         .driver-pill {
             display: inline-block;
             background: #eef2ff;
@@ -56,7 +56,7 @@ st.markdown(
     </style>
     <div class="hero">
         <h1>Customer Support &amp; Feedback Triage</h1>
-        <p>Start here to test a message or load data. Use the left sidebar to open Charts, Ops &amp; SLA, Benchmarks, or AI Summaries.</p>
+        <p>Start here to test a message or load data. Open <strong>Live Charts &amp; Tickets</strong>, <strong>Ops &amp; SLA</strong>, <strong>Benchmarks</strong>, or <strong>AI Summaries</strong> from the left sidebar.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -245,4 +245,4 @@ if source_df is not None and not source_df.empty:
                 st.markdown(f"**Key words:** {pills}", unsafe_allow_html=True)
             st.code(str(row["Action"]), language=None)
     else:
-        st.success(f"Scored **{len(scored):,}** rows. Open **Live Charts & Tickets** or **Ops & SLA** in the sidebar.")
+        st.success(f"Scored **{len(scored):,}** rows. Open **Live Charts & Tickets** or **Ops & SLA** in the left sidebar.")
