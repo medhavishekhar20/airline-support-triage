@@ -1,59 +1,79 @@
+"""Benchmarks page: the 8 evaluation charts and issue summaries with quality checks."""
+import html
 from pathlib import Path
-import pandas as pd
+
 import streamlit as st
 
-from ui_shared import ARTIFACTS_DIR, BASE_DIR, CHARTS, apply_aurora_theme
+from ui_shared import BASE_DIR, CHARTS, apply_aurora_theme
+from summary_engine import build_summaries, load_scored
 
-st.set_page_config(page_title="Charts & Summary | AeroTriage AI", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Benchmarks | AeroTriage AI", page_icon="\U0001F4CA", layout="wide")
 apply_aurora_theme()
 
+
+def block(s: str) -> str:
+    return "".join(line.strip() for line in s.strip().splitlines())
+
+
 st.markdown(
-    """
-    <div class="hero-box">
-        <div class="hero-badge">Results &amp; Checks</div>
-        <h1 class="hero-title">Benchmark &amp; Operations Audit</h1>
-        <p class="hero-sub">Visual charts from our test set and a quick summary of sorted messages.</p>
-    </div>
-    """,
+    block("""
+<div class="hero-box">
+<div class="eyebrow">Benchmarks</div>
+<h1>Benchmark &amp; Operations Audit</h1>
+<p>Evaluation charts from the test set and a quality-checked summary of the top recurring issues.</p>
+</div>
+"""),
     unsafe_allow_html=True,
 )
 
-tab_charts, tab_qa = st.tabs([
-    "📊 8 Benchmark Charts",
-    "📋 Summary & Checks",
-])
+tab1, tab2 = st.tabs(["\U0001F4CA 8 Benchmark Charts", "\U0001F4CB Summary & Checks"])
 
-with tab_charts:
-    root = Path(BASE_DIR)
-    cols = st.columns(2, gap="large")
-    shown = 0
-    for fname, title in CHARTS:
-        img_path = root / fname
-        if img_path.exists():
-            with cols[shown % 2]:
-                st.markdown(f"**{title}**")
-                st.image(str(img_path), use_container_width=True)
-            shown += 1
-    if shown == 0:
-        st.info("No chart images were found in the project folder.")
+# ---------------------------------------------------------------- charts
+with tab1:
+    cols = st.columns(2)
+    for i, (fname, title) in enumerate(CHARTS):
+        path = next((p for p in [Path(BASE_DIR) / fname, Path(BASE_DIR) / "charts" / fname] if p.exists()), None)
+        with cols[i % 2]:
+            st.markdown(f"**{html.escape(title)}**")
+            if path is not None:
+                st.image(str(path), use_container_width=True)
+            else:
+                st.info(f"{fname} not found.")
 
-with tab_qa:
-    checklist_path = Path(ARTIFACTS_DIR) / "summary_checklist.csv"
-    df = st.session_state.get("triage_df")
-    if isinstance(df, pd.DataFrame) and not df.empty:
-        topic_col = "Issue" if "Issue" in df.columns else ("Category" if "Category" in df.columns else None)
-        speed_col = "Urgency" if "Urgency" in df.columns else ("Priority" if "Priority" in df.columns else None)
-        if topic_col and speed_col:
-            summary = (
-                df.groupby([topic_col, speed_col], dropna=False)
-                .size()
-                .reset_index(name="Messages")
-                .sort_values("Messages", ascending=False)
-            )
-            st.dataframe(summary, use_container_width=True, hide_index=True)
-        else:
-            st.dataframe(df.head(25), use_container_width=True, hide_index=True)
-    elif checklist_path.exists():
-        st.dataframe(pd.read_csv(checklist_path), use_container_width=True, hide_index=True)
-    else:
-        st.info("Load messages on the first page to see a live count here.")
+# ---------------------------------------------------------------- summaries
+with tab2:
+    top_n = st.slider("Issues to show", 3, 9, 8, key="bench_top_n")
+    data = load_scored(None)
+    if data is None:
+        st.warning("No data found. Add `Tweets.csv` to the project folder, or open the AI Summaries page and upload it there.")
+        st.stop()
+
+    summ = build_summaries(data, top_n)
+    if summ.empty:
+        st.info("No complaints found in this data.")
+        st.stop()
+
+    checks = ["Relevance", "Factual grounding", "Clarity", "Evidence"]
+    passed = (summ[checks] == "PASS").to_numpy().mean() * 100
+    st.markdown(
+        block(f"""
+<div class="kpi-grid">
+<div class="kpi"><div class="l">Tweets analysed</div><div class="v">{len(data):,}</div><div class="s">after removing duplicates</div></div>
+<div class="kpi indigo"><div class="l">Issues summarised</div><div class="v">{len(summ)}</div><div class="s">top recurring</div></div>
+<div class="kpi green"><div class="l">Checks passed</div><div class="v">{passed:.0f}%</div><div class="s">{len(summ) * len(checks)} automatic checks</div></div>
+</div>
+"""),
+        unsafe_allow_html=True,
+    )
+
+    table = summ[["Issue", "Complaints", "Share %", "Mode", "Summary"] + checks]
+    st.dataframe(
+        table, use_container_width=True, hide_index=True,
+        column_config={"Summary": st.column_config.TextColumn("Resolution summary", width="large")},
+    )
+    st.caption(
+        "Relevance: the summary names the issue. Factual grounding: every number comes from the data. "
+        "Clarity: short and a full sentence. Evidence: at least 30 cases and 3 example tweets."
+    )
+    st.download_button("\u2B07\uFE0F Download summaries (CSV)", table.to_csv(index=False).encode("utf-8"),
+                       "issue_summaries.csv", "text/csv")
