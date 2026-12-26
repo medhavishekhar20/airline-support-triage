@@ -228,6 +228,8 @@ def apply_aurora_theme() -> None:
                 font-family: 'Space Grotesk', sans-serif !important;
                 color: #f8fafc !important;
             }
+        
+        [data-testid="stSidebarNav"] ul li:first-child a span, [data-testid="stSidebarNav"] ul li:first-child span { text-transform: capitalize !important; font-weight: 700 !important; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -372,7 +374,7 @@ def apply_aurora_theme() -> None:
         [data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre, pre, code {
             background:#0f172a !important; color:#e2e8f0 !important;
             white-space:pre-wrap !important; word-break:break-word !important; }
-        [data-testid="stSidebarNav"] a span, [data-testid="stSidebarNavLink"] span { color:#e2e8f0 !important; opacity:1 !important; }
+        
         </style>
         """,
         unsafe_allow_html=True,
