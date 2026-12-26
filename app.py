@@ -57,3 +57,22 @@ with c3:
     if triage_page and st.button("Go to Fast Replies →", use_container_width=True, key="btn_replies"):
         st.session_state["focus_replies"] = True
         st.switch_page(f"pages/{triage_page.name}")
+
+# Hide Routing sidebar label
+st.markdown(
+    """
+    <script>
+    const hideRouting = () => {
+        document.querySelectorAll('[data-testid="stSidebar"] *').forEach(el => {
+            if (el.children.length === 0 && /routing|auto-route confidence/i.test(el.textContent || '')) {
+                const box = el.closest('[data-testid="stVerticalBlock"], .element-container, div');
+                if (box) box.style.display = 'none';
+            }
+        });
+    };
+    hideRouting();
+    setTimeout(hideRouting, 400);
+    </script>
+    """,
+    unsafe_allow_html=True,
+)

@@ -178,8 +178,7 @@ st.markdown(
 <div class="hero-box">
 <div class="eyebrow">Live Triage</div>
 <h1>Check a message or score a whole file</h1>
-<p>Get sentiment, issue, urgency, reply deadline, routing and a ready-to-send reply draft.</p>
-</div>
+# removed routing slider`n</div>
 """
     ),
     unsafe_allow_html=True,
@@ -193,9 +192,7 @@ if sent_pipe is None:
     st.stop()
 
 with st.sidebar:
-    st.markdown("### ⚙️ Routing")
-    threshold = st.slider("Auto-route confidence", 0.50, 0.95, 0.70, 0.05,
-                          help="Below this, the ticket goes to a human.")
+# removed routing slider`n# removed routing slider`n                          help="Below this, the ticket goes to a human.")
 
 tab1, tab2 = st.tabs(["💬 Test one message", "📂 Score a file"])
 
@@ -358,3 +355,4 @@ with tab2:
         )
         st.download_button("⬇️ Download scored file (CSV)", view.to_csv(index=False).encode("utf-8"),
                            "scored_feedback.csv", "text/csv")
+
