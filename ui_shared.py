@@ -1,4 +1,4 @@
-import io
+﻿import io
 import json
 import re
 from pathlib import Path
@@ -19,9 +19,9 @@ from triage_app import (
 )
 
 PRESETS = {
-    "🚨 Urgent Lost Bag": "Flight cancelled overnight and my checked bags have been missing for 48 hours.",
-    "😏 Tricky Sarcasm": "Oh great, another 4-hour tarmac delay with zero updates. Truly unforgettable service.",
-    "💚 Happy Rider": "Smooth check-in, polite crew, and landed 15 minutes early today. Thank you!",
+    "ðŸš¨ Urgent Lost Bag": "Flight cancelled overnight and my checked bags have been missing for 48 hours.",
+    "ðŸ˜ Tricky Sarcasm": "Oh great, another 4-hour tarmac delay with zero updates. Truly unforgettable service.",
+    "ðŸ’š Happy Rider": "Smooth check-in, polite crew, and landed 15 minutes early today. Thank you!",
 }
 
 CHARTS = [
@@ -29,10 +29,10 @@ CHARTS = [
     ("2_top_negative_issues.png", "Top Negative Issues"),
     ("3_urgency_breakdown.png", "Urgency Breakdown"),
     ("4_complaints_by_airline.png", "Complaints by Airline"),
-    ("5_airline_issue_heatmap.png", "Airline × Issue Heatmap"),
+    ("5_airline_issue_heatmap.png", "Airline Ã— Issue Heatmap"),
     ("6_sentiment_confusion_matrix.png", "Confusion Matrix"),
     ("7_top_tfidf_drivers.png", "Top TF-IDF Drivers"),
-    ("8_queue_urgency_stacked.png", "Queue × Urgency"),
+    ("8_queue_urgency_stacked.png", "Queue Ã— Urgency"),
 ]
 
 
@@ -377,3 +377,4 @@ def apply_aurora_theme() -> None:
         """,
         unsafe_allow_html=True,
     )
+
