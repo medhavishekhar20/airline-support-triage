@@ -5,3 +5,8 @@ __pycache__/
 .venv/
 venv/
 filtered_triage.csv
+ui_shared.backup.py
+
+triage_app.broken.py
+
+old_pages/

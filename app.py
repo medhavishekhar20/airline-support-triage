@@ -1,121 +1,78 @@
-import pandas as pd
+import base64
+from pathlib import Path
 import streamlit as st
+from ui_shared import apply_aurora_theme
 
-from ui_shared import (
-    PRESETS,
-    apply_aurora_theme,
-    find_sample_csv,
-    get_metrics,
-    load_models,
-    parse_upload,
-    score_batch,
-    top_words,
+st.set_page_config(
+    page_title="AeroTriage AI",
+    page_icon="✈️",
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-st.set_page_config(page_title="Airline Triage AI", page_icon="✈️", layout="wide")
 apply_aurora_theme()
 
-sent_pipe, reason_pipe = load_models()
-if sent_pipe is None:
-    st.error("Missing `artifacts/sentiment_pipeline.joblib`. Run `py .\\triage_app.py --no-open` first.")
-    st.stop()
-
-m = get_metrics()
-st.markdown(
-    f"""
-    <div class="aurora-hero">
-        <div class="aurora-kicker">✈️ NLP + GenAI Command Center</div>
-        <h1 class="aurora-title">Airline Support &amp; Feedback Triage</h1>
-        <p class="aurora-sub">
-            Instant mood detection, priority sorting, reply deadlines (SLA), and human-review safety nets — split cleanly across pages in the sidebar.
-        </p>
-    </div>
-
-    <div class="kpi-grid">
-        <div class="kpi-glass">
-            <div class="kpi-label">Model Accuracy</div>
-            <div class="kpi-val">{m['svc']:.2f}%</div>
-            <div class="kpi-sub">Linear SVC (+{m['lift']:.2f}% vs baseline)</div>
-        </div>
-        <div class="kpi-glass rose">
-            <div class="kpi-label">High Urgency</div>
-            <div class="kpi-val">30.9%</div>
-            <div class="kpi-sub">Reply target ≤ 15 min</div>
-        </div>
-        <div class="kpi-glass amber">
-            <div class="kpi-label">Human Review</div>
-            <div class="kpi-val">34.6%</div>
-            <div class="kpi-sub">Low-confidence safety net</div>
-        </div>
-        <div class="kpi-glass mint">
-            <div class="kpi-label">Benchmark Size</div>
-            <div class="kpi-val">14,640</div>
-            <div class="kpi-sub">Tweets · 6 US airlines</div>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+BASE_DIR = Path(__file__).resolve().parent
+banner_path = next(
+    (p for p in [BASE_DIR / "assets" / "hero_banner.png", BASE_DIR / "hero_banner.png"] if p.exists()),
+    None,
 )
 
-st.session_state.setdefault("msg_input", "")
-st.session_state.setdefault("loaded_sample", False)
+SVG_BANNER = (
+    '<svg viewBox="0 0 1200 300" width="100%" xmlns="http://www.w3.org/2000/svg" '
+    'style="border-radius:20px;display:block;border:1px solid rgba(56,189,248,0.35);">'
+    '<defs>'
+    '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">'
+    '<stop offset="0%" stop-color="#0b132b"/>'
+    '<stop offset="55%" stop-color="#162447"/>'
+    '<stop offset="100%" stop-color="#090d16"/>'
+    '</linearGradient>'
+    '<radialGradient id="glow1" cx="72%" cy="35%" r="45%">'
+    '<stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>'
+    '<stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>'
+    '</radialGradient>'
+    '</defs>'
+    '<rect width="1200" height="300" fill="url(#bg)"/>'
+    '<rect width="1200" height="300" fill="url(#glow1)"/>'
+    '<path d="M0 235 Q320 135 620 198 T1200 105" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.55"/>'
+    '<g transform="translate(860,115) rotate(-14)" fill="#e0f2fe" opacity="0.92">'
+    '<path d="M180 28 L125 36 L68 4 L52 6 L88 42 L34 50 L10 32 L0 34 L16 60 L0 86 L10 88 L34 70 L88 78 L52 114 L68 116 L125 84 L180 92 Q212 60 180 28 Z"/>'
+    '</g>'
+    '<text x="56" y="122" fill="#38bdf8" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3">AURORA OPERATIONS SUITE</text>'
+    '<text x="56" y="178" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="800">Airline Support &amp; Feedback Triage</text>'
+    '<text x="56" y="222" fill="#cbd5e1" font-family="Inter, Arial, sans-serif" font-size="19">Instant mood detection, priority SLA routing, and staff-ready replies.</text>'
+    '</svg>'
+)
 
-def pick_preset(txt: str):
-    st.session_state.msg_input = txt
-    st.session_state.loaded_sample = False
+if banner_path is not None:
+    b64 = base64.b64encode(banner_path.read_bytes()).decode("ascii")
+    banner_html = (
+        f'<img src="data:image/png;base64,{b64}" '
+        f'style="width:100%;max-height:320px;object-fit:cover;border-radius:20px;'
+        f'border:1px solid rgba(56,189,248,0.35);box-shadow:0 20px 50px rgba(0,0,0,0.55);" />'
+    )
+else:
+    banner_html = SVG_BANNER
 
-def load_sample():
-    st.session_state.loaded_sample = True
-    st.session_state.msg_input = ""
-
-left, right = st.columns([1.25, 1], gap="large")
-with left:
-    st.subheader("💬 Test One Message")
-    st.text_area("Paste feedback or click a preset below", key="msg_input", height=96, placeholder="e.g. Flight cancelled overnight and luggage is missing...")
-    b1, b2, b3 = st.columns(3)
-    for col, (label, txt) in zip((b1, b2, b3), PRESETS.items()):
-        col.button(label, use_container_width=True, on_click=pick_preset, args=(txt,))
-
-with right:
-    st.subheader("📂 Load Dataset")
-    upload = st.file_uploader("Upload CSV / TXT / PDF", type=["csv", "txt", "pdf"])
-    sample_path = find_sample_csv()
-    st.button("⚡ Load 14,640 Sample Tweets", disabled=sample_path is None, use_container_width=True, on_click=load_sample)
-
-df_in, mode = None, "none"
-if upload is not None:
-    df_in, mode = parse_upload(upload.name, upload.getvalue()), "batch"
-elif st.session_state.loaded_sample and sample_path is not None:
-    df_in, mode = parse_upload(sample_path.name, sample_path.read_bytes()), "batch"
-elif st.session_state.msg_input.strip():
-    df_in, mode = pd.DataFrame({"Source": ["Single Check"], "Message": [st.session_state.msg_input.strip()]}), "single"
-
-if df_in is not None and not df_in.empty:
-    scored = score_batch(df_in, sent_pipe, reason_pipe)
-    st.session_state["triage_df"] = scored
-
-    if mode == "single":
-        r = scored.iloc[0]
-        sent = str(r["Sentiment"]).lower()
-        pill_cls = "pill-neg" if sent == "negative" else ("pill-pos" if sent == "positive" else "pill-neu")
-
-        st.markdown(
-            f'<div class="verdict-card {sent}"><span class="status-pill {pill_cls}">{sent.upper()}</span> &nbsp; <strong>Confidence: {r["Confidence"]:.1f}%</strong></div>',
-            unsafe_allow_html=True,
-        )
-        st.progress(min(max(float(r["Confidence"]) / 100.0, 0.0), 1.0))
-
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Mood", sent.title())
-        c2.metric("Issue", str(r["Issue"]))
-        c3.metric("Reply SLA", f"{r['Urgency']} · {r['SLA']}")
-        c4.metric("Queue", str(r["Queue"]))
-
-        words = top_words(sent_pipe, r["Message"])
-        if words:
-            st.markdown("**Key trigger words:** " + "".join(f'<span class="driver-chip">{w} ({v:+.2f})</span>' for w, v in words), unsafe_allow_html=True)
-
-        st.markdown("**Suggested Reply for Support Staff**")
-        st.code(str(r["Reply"]), language=None)
-    else:
-        st.success(f"✅ Scored **{len(scored):,}** rows! Open **Queue**, **SLA Simulator**, or **Model Audit** in the left sidebar.")
+st.markdown(
+    "<style>"
+    ".landing-wrap{max-width:1020px;margin:1.2rem auto 0 auto;}"
+    ".landing-card{background:linear-gradient(135deg,rgba(30,41,59,0.88),rgba(15,23,42,0.96));"
+    "border:1px solid rgba(56,189,248,0.28);border-radius:20px;padding:1.75rem 2rem;margin-top:1.15rem;}"
+    ".landing-sub{color:#cbd5e1;font-size:1.04rem;line-height:1.65;margin:0 0 1.35rem 0;}"
+    ".mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}"
+    ".mini-tile{background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.22);border-radius:14px;padding:14px 16px;}"
+    ".mini-tile strong{display:block;color:#38bdf8;font-size:0.95rem;margin-bottom:4px;}"
+    ".mini-tile span{color:#e2e8f0;font-size:0.88rem;}"
+    "</style>"
+    f'<div class="landing-wrap">{banner_html}'
+    '<div class="landing-card">'
+    '<p class="landing-sub">Reads passenger feedback, flags urgent disruptions and low-confidence tickets for staff, '
+    'and drafts clear replies. Use the sidebar to open Live Triage or Benchmarks.</p>'
+    '<div class="mini-grid">'
+    '<div class="mini-tile"><strong>💬 Live Triage</strong><span>Single-message check &amp; CSV/TXT/PDF batch scoring.</span></div>'
+    '<div class="mini-tile"><strong>📊 Benchmarks</strong><span>8 evaluation charts &amp; live issue summaries.</span></div>'
+    '<div class="mini-tile"><strong>⚡ Fast Replies</strong><span>Context-aware drafts ready for support agents.</span></div>'
+    '</div></div></div>',
+    unsafe_allow_html=True,
+)

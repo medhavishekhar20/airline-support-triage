@@ -355,3 +355,25 @@ def top_words(pipe, text: str, n: int = 5) -> list[tuple[str, float]]:
         return scored[:n]
     except Exception:
         return []
+# --- AURORA POLISH (hide Deploy and the 3 dots, better contrast) ---
+_aurora_base_theme = apply_aurora_theme
+
+
+def apply_aurora_theme() -> None:
+    _aurora_base_theme()
+    st.markdown(
+        """
+        <style>
+        [data-testid="stToolbar"], [data-testid="stMainMenu"], [data-testid="stDeployButton"],
+        .stDeployButton, [data-testid="stAppDeployButton"], [data-testid="stStatusWidget"] { display:none !important; }
+        #MainMenu, footer { visibility:hidden; }
+        [data-testid="stHeader"] { background:transparent; }
+        button[data-baseweb="tab"] { color:#f1f5f9 !important; opacity:.9; }
+        [data-testid="stCodeBlock"], [data-testid="stCodeBlock"] pre, pre, code {
+            background:#0f172a !important; color:#e2e8f0 !important;
+            white-space:pre-wrap !important; word-break:break-word !important; }
+        [data-testid="stSidebarNav"] a span, [data-testid="stSidebarNavLink"] span { color:#e2e8f0 !important; opacity:1 !important; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
